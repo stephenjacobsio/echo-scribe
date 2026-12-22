@@ -5,7 +5,7 @@ EchoScribe is a lightweight Markdown blogging platform built with ASP.NET Core M
 ## Features
 
 - Responsive public journal, individual article pages, search and tags.
-- Password-protected single-author studio with a draft/published workflow.
+- Username/password-protected single-author studio with a draft/published workflow.
 - Split-pane Markdown editor and live, sanitized preview.
 - Persistent SQLite database; published posts keep stable slugs when edited.
 - Cookie authentication, antiforgery validation and login rate limiting.
@@ -19,12 +19,13 @@ Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). No
 git clone https://github.com/stephenjacobsio/echo-scribe.git
 cd echo-scribe
 export ASPNETCORE_ENVIRONMENT=Development
+export ECHOSCRIBE_ADMIN_USERNAME='author'
 export ECHOSCRIBE_ADMIN_PASSWORD='replace-with-a-strong-unique-password'
 export ECHOSCRIBE_SEED_DEMO=true  # optional sample content
 dotnet run --project src/EchoScribe --urls http://localhost:5080
 ```
 
-Visit **http://localhost:5080** to read the journal or **http://localhost:5080/studio** to sign in using the password you supplied above. On Windows PowerShell, use `$env:ECHOSCRIBE_ADMIN_PASSWORD = 'your-password'` and equivalent environment assignments.
+Visit **http://localhost:5080** to read the journal or **http://localhost:5080/studio** to sign in using the username and password you supplied above (the default username is `author`). On Windows PowerShell, use `$env:ECHOSCRIBE_ADMIN_PASSWORD = 'your-password'` and equivalent environment assignments.
 
 The database is created under `src/EchoScribe/App_Data/echo.db` unless `ECHOSCRIBE_DB` specifies another file. Back up that file to preserve your content. Never commit the database or admin password. Set `ECHOSCRIBE_SEED_DEMO` only to create example content in a new empty database.
 
@@ -48,6 +49,6 @@ The smoke test exercises studio access, antiforgery checks, drafts, safe Markdow
 
 ## Deployment notes
 
-Use a .NET-capable host with HTTPS, a persistent writable volume for SQLite and a strong secret stored in the host's environment. The built-in password login is intended for a single-author MVP; multi-user accounts, publishing approval and comments are future extensions. Application storage and the authentication keys must be persisted across restarts for reliable hosting. No infrastructure is provisioned by this repository.
+Use a .NET-capable host with HTTPS, a persistent writable volume for SQLite and a strong secret stored in the host's environment. The built-in username/password login is intended for a single-author MVP; multi-user accounts, publishing approval and comments are future extensions. Application storage and the authentication keys must be persisted across restarts for reliable hosting. No infrastructure is provisioned by this repository.
 
 MIT license. See [LICENSE](LICENSE).

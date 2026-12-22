@@ -23,7 +23,7 @@ password = secrets.token_urlsafe(24)
 
 with tempfile.TemporaryDirectory() as temp:
     env = os.environ.copy()
-    env.update(ASPNETCORE_ENVIRONMENT="Development", ECHOSCRIBE_ADMIN_PASSWORD=password,
+    env.update(ASPNETCORE_ENVIRONMENT="Development", ECHOSCRIBE_ADMIN_PASSWORD=password, ECHOSCRIBE_ADMIN_USERNAME="test-author",
                ECHOSCRIBE_DB=str(pathlib.Path(temp) / "test.db"), ECHOSCRIBE_SEED_DEMO="false")
     dotnet = os.environ.get("DOTNET", "dotnet")
     proc = subprocess.Popen([dotnet, "run", "--no-build", "--project", str(APP), "--urls", base],
@@ -55,9 +55,12 @@ with tempfile.TemporaryDirectory() as temp:
         login, url = get("/studio")
         assert "/studio/login" in url
         assert request("/studio/save", {"Title":"Unauthorized"})[2].startswith(base+"/studio/login") or request("/studio/save", {"Title":"Unauthorized"})[0] == 400
-        assert request("/studio/login", {"password":password})[0] == 400
+        assert request("/studio/login", {"username":"test-author","password":password})[0] == 400
         login, _ = get("/studio/login")
-        status, data, url = request("/studio/login", {"password":password,"__RequestVerificationToken":token(login)})
+        status, data, url = request("/studio/login", {"username":"wrong-user","password":password,"__RequestVerificationToken":token(login)})
+        assert status == 200 and "Incorrect username or password" in data
+        login, _ = get("/studio/login")
+        status, data, url = request("/studio/login", {"username":"test-author","password":password,"__RequestVerificationToken":token(login)})
         assert status == 200 and "Your studio" in data
         editor,_=get("/studio/edit")
         payload={"Id":0,"Title":"Test article","Summary":"A sample","Markdown":"# A heading\n\n**Bold**","Tags":"Testing, .NET","intent":"save","__RequestVerificationToken":token(editor)}

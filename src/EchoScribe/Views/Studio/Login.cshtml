@@ -4,8 +4,9 @@
     <form method="post" action="/studio/login">
         @Html.AntiForgeryToken()
         <div asp-validation-summary="All" class="validation"></div>
-        <label for="password">Studio password</label><input id="password" name="password" type="password" autocomplete="current-password" required />
-        <button type="submit" class="primary">Enter studio →</button>
+        <label for="username">Username</label><input id="username" name="username" type="text" autocomplete="username" required />
+        <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required />
+        <button type="submit" class="primary">Sign in →</button>
     </form>
     <a href="/" class="read-link">← Return to journal</a>
 </section>

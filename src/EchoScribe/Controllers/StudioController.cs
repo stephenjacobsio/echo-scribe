@@ -17,9 +17,10 @@ public class StudioController(BlogDb db, IConfiguration config, MarkdownRenderer
 {
     [AllowAnonymous, HttpGet("login")] public IActionResult Login() => User.Identity?.IsAuthenticated == true ? RedirectToAction(nameof(Index)) : View();
     [AllowAnonymous, HttpPost("login"), EnableRateLimiting("login")]
-    public async Task<IActionResult> Login(string password)
+    public async Task<IActionResult> Login(string username, string password)
     {
         var expected = config["ECHOSCRIBE_ADMIN_PASSWORD"];
+        var expectedUsername = config["ECHOSCRIBE_ADMIN_USERNAME"] ?? "author";
         if (string.IsNullOrWhiteSpace(expected) || expected.Length < 12)
         {
             ModelState.AddModelError("", "Set ECHOSCRIBE_ADMIN_PASSWORD (at least 12 characters) to enable the studio.");
@@ -27,10 +28,13 @@ public class StudioController(BlogDb db, IConfiguration config, MarkdownRenderer
         }
         var incomingHash = SHA256.HashData(Encoding.UTF8.GetBytes(password ?? ""));
         var expectedHash = SHA256.HashData(Encoding.UTF8.GetBytes(expected));
-        if (!CryptographicOperations.FixedTimeEquals(incomingHash, expectedHash))
-        { ModelState.AddModelError("", "Incorrect password."); return View(); }
+        var incomingUserHash = SHA256.HashData(Encoding.UTF8.GetBytes(username ?? ""));
+        var expectedUserHash = SHA256.HashData(Encoding.UTF8.GetBytes(expectedUsername));
+        if (!(CryptographicOperations.FixedTimeEquals(incomingHash, expectedHash) &
+              CryptographicOperations.FixedTimeEquals(incomingUserHash, expectedUserHash)))
+        { ModelState.AddModelError("", "Incorrect username or password."); return View(); }
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name,"Author")],CookieAuthenticationDefaults.AuthenticationScheme)));
+            new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, expectedUsername)],CookieAuthenticationDefaults.AuthenticationScheme)));
         return RedirectToAction(nameof(Index));
     }
     [HttpPost("logout")] public async Task<IActionResult> Logout() { await HttpContext.SignOutAsync(); return Redirect("/"); }
