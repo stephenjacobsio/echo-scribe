@@ -1,119 +1,53 @@
 # EchoScribe
 
-EchoScribe is a modern, scalable blogging platform, built as a microservices architecture using .NET 8. This project showcases best practices in developing RESTful APIs, microservices orchestration, and cloud-native application development.
+EchoScribe is a lightweight Markdown blogging platform built with ASP.NET Core MVC, C#, Entity Framework Core and SQLite. It replaces the original microservices proposal with one small, maintainable application. Readers browse published writing; the author signs in to create, preview, edit, publish and unpublish articles.
 
-## Features 🌟
+## Features
 
-- Microservices architecture with individual services for Users, Blogs, and Comments.
-- RESTful API endpoints implemented with .NET 8 minimal APIs.
-- Robust data persistence with PostgreSQL.
-- Asynchronous communication and message queuing (e.g., RabbitMQ/Kafka).
-- Containerization with Docker and orchestration with Kubernetes.
-- Comprehensive unit and integration testing with NUnit.
-- CI/CD integration using Azure DevOps pipelines.
-- Container management using Kubernetes configures with Helm charts.
-- Global exception handling and robust logging.
+- Responsive public journal, individual article pages, search and tags.
+- Password-protected single-author studio with a draft/published workflow.
+- Split-pane Markdown editor and live, sanitized preview.
+- Persistent SQLite database; published posts keep stable slugs when edited.
+- Cookie authentication, antiforgery validation and login rate limiting.
+- Optional demonstration posts and an automated HTTP smoke test.
 
-## Services 📦
+## Run locally
 
-- **UserService**: Manages user information and authentication.
-- **BlogService**: Handles blog post creation, updates, and retrieval.
-- **CommentService**: Manages comments on blog posts.
-- **ApiGateway**: A central point for routing requests to respective services.
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). No Docker, Node.js, PostgreSQL or cloud account is required.
 
-## Getting Started 🚀
-
-These instructions will get a copy of EchoScribe up and running on your local machine for development and testing purposes.
-
-### Prerequisites
-
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- [Docker](https://www.docker.com/get-started)
-- [PostgreSQL](https://www.postgresql.org/download/)
-
-### Installation
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/rootiovo/echoscribe.git
-   ```
-
-2. Navigate to the service directory (e.g., UserService) you want to run:
-   ```bash
-   cd EchoScribe.UserService/src/EchoScribe.UserService.API
-   ```
-
-3. Build and run the service:
-   ```bash
-   dotnet build
-   dotnet run
-   ```
-
-4. Repeat steps 2 and 3 for other services, or use Docker Compose at the root:
-   ```bash
-   docker-compose up
-   ```
-
-## Running the Tests ⚙️
-
-Execute the following commands to run the automated tests for EchoScribe.
-
-### Unit Tests
-
-```bash
-dotnet test EchoScribe.UserService.Tests
+```sh
+git clone https://github.com/stephenjacobsio/echo-scribe.git
+cd echo-scribe
+export ASPNETCORE_ENVIRONMENT=Development
+export ECHOSCRIBE_ADMIN_PASSWORD='replace-with-a-strong-unique-password'
+export ECHOSCRIBE_SEED_DEMO=true  # optional sample content
+dotnet run --project src/EchoScribe --urls http://localhost:5080
 ```
 
-### Integration Tests
+Visit **http://localhost:5080** to read the journal or **http://localhost:5080/studio** to sign in using the password you supplied above. On Windows PowerShell, use `$env:ECHOSCRIBE_ADMIN_PASSWORD = 'your-password'` and equivalent environment assignments.
 
-```bash
-dotnet test EchoScribe.UserService.IntegrationTests
+The database is created under `src/EchoScribe/App_Data/echo.db` unless `ECHOSCRIBE_DB` specifies another file. Back up that file to preserve your content. Never commit the database or admin password. Set `ECHOSCRIBE_SEED_DEMO` only to create example content in a new empty database.
+
+## Project layout
+
+- `src/EchoScribe/Controllers` – public journal and authenticated author routes
+- `src/EchoScribe/Models` – post entity, input validation and EF Core context
+- `src/EchoScribe/Services` – Markdown rendering and sample posts
+- `src/EchoScribe/Views` – Razor views
+- `src/EchoScribe/wwwroot` – CSS and editor JavaScript
+- `tests/smoke.py` – HTTP smoke test against an isolated SQLite database
+
+## Build and test
+
+```sh
+dotnet build src/EchoScribe
+python3 tests/smoke.py
 ```
 
-## CI/CD Pipeline and Deployment 🚀
+The smoke test exercises studio access, antiforgery checks, drafts, safe Markdown previews, publication, search, tags, and deletion against a temporary database.
 
-EchoScribe employs a robust CI/CD pipeline using GitHub Actions, ensuring that every commit and pull request is built, tested, and, upon merge, automatically deployed to an Amazon EKS (Elastic Kubernetes Service) cluster. This setup guarantees a consistent and reliable delivery process, essential for maintaining high-quality software.
+## Deployment notes
 
-### Key Features of the Pipeline
+Use a .NET-capable host with HTTPS, a persistent writable volume for SQLite and a strong secret stored in the host's environment. The built-in password login is intended for a single-author MVP; multi-user accounts, publishing approval and comments are future extensions. Application storage and the authentication keys must be persisted across restarts for reliable hosting. No infrastructure is provisioned by this repository.
 
-- **Automated Builds**: On every push and pull request to the `main` branch, the code is automatically built to check for compilation errors.
-- **Testing**: The pipeline runs all unit and integration tests, ensuring that new changes do not break existing functionality.
-- **Coding Standards Check**: StyleCop is integrated into the pipeline to enforce coding standards and maintain code quality.
-- **Automated Deployment**: Merged changes are automatically deployed to the Amazon EKS cluster, ensuring that the latest version of the application is always running.
-
-### Workflow Steps
-
-1. **Build**: The application is compiled to check for any compilation errors.
-2. **Test**: NUnit is used to run all unit and integration tests.
-3. **StyleCop Check**: Coding standards are enforced through automated checks, ensuring adherence to best practices.
-4. **Deployment**: Upon successful completion of the above steps, the application is deployed to Amazon EKS.
-
-### Amazon EKS Deployment
-
-- The application uses Kubernetes manifests for deployment, ensuring scalable and manageable orchestration.
-- The CI/CD pipeline is configured with necessary AWS credentials for secure deployment to the EKS cluster.
-
-### Local Development vs. Production Deployment
-
-- For local development, developers can use Docker Compose to run the application in a containerized environment.
-- The production deployment is handled through the CI/CD pipeline, ensuring a consistent and reliable process from development to production.
-
-This CI/CD process forms the backbone of EchoScribe's development workflow, embodying best practices in continuous integration and deployment.
-
-## Support ☕
-
-If you like my work and want to support me, consider buying me a coffee!
-
-[![Buy Me A Coffee](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://www.buymeacoffee.com/yourusername)
-
-## Contributing 🤝
-
-Contributions to EchoScribe are welcome! Please read [CONTRIBUTING.md](https://github.com/rootiovo/echoscribe/CONTRIBUTING.md) for details on our code of conduct and the process for submitting pull requests.
-
-## License 📄
-
-EchoScribe is licensed under the MIT License - see the [LICENSE.md](https://github.com/rootiovo/echoscribe/LICENSE.md) file for details.
-
-## Acknowledgments 🙏
-
-- Thanks to all contributors and supporters of the EchoScribe project.
+MIT license. See [LICENSE](LICENSE).

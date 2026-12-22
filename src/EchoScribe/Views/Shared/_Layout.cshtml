@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] ?? "EchoScribe") · EchoScribe</title>
+    <link rel="stylesheet" href="/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header class="topbar"><div class="nav-wrap">
+    <a class="brand" href="/" aria-label="EchoScribe home"><span class="brand-mark">e<span>.</span></span> EchoScribe</a>
+    <nav aria-label="Main navigation"><a href="/">Journal</a><a class="nav-studio" href="/studio">Author studio <span aria-hidden="true">↗</span></a>
+    @if (User.Identity?.IsAuthenticated == true) { <form method="post" action="/studio/logout">@Html.AntiForgeryToken()<button class="text-button" type="submit">Sign out</button></form> }</nav>
+</div></header>
+<main class="page-wrap">@RenderBody()</main>
+<footer><span class="brand-small">EchoScribe</span><span>Made for the joy of writing.</span><a href="https://github.com/stephenjacobsio/echo-scribe">Source on GitHub ↗</a></footer>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

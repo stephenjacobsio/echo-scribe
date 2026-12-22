@@ -1,0 +1,11 @@
+@model Post
+@{ ViewData["Title"] = Model.Title; }
+<article class="reading">
+    <a class="read-link" href="/">← Back to journal</a>
+    <div class="eyebrow post-label">@(Model.TagList.FirstOrDefault() ?? "Journal") · @Model.PublishedAt?.ToString("MMM d, yyyy")</div>
+    <h1>@Model.Title</h1>
+    <p class="article-summary">@Model.Summary</p>
+    <div class="rule"></div>
+    <div class="prose">@Html.Raw(ViewData["ContentHtml"])</div>
+    <div class="tags">@foreach(var tag in Model.TagList){<a class="tag" href="/?tag=@Uri.EscapeDataString(tag)">@tag</a>}</div>
+</article>

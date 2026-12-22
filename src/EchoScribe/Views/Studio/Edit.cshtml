@@ -1,0 +1,12 @@
+@model PostInput
+@{ ViewData["Title"] = Model.Id==0?"New post":"Edit post"; var published=ViewData["Published"] as bool? ?? false; }
+<div class="studio-heading"><div><a class="read-link" href="/studio">← Back to studio</a><h1>@(Model.Id==0?"A new story":"Refine your story")<span class="accent">.</span></h1></div><span class="status @(published?"live":"draft")">@(published?"Published":"Draft")</span></div>
+<form method="post" action="/studio/save" id="post-editor">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="validation"></div>
+    <input asp-for="Id" type="hidden"/>
+    <div class="editor-fields"><div class="field"><label asp-for="Title">Title</label><input asp-for="Title" placeholder="Give your story a title" maxlength="140" required /></div><div class="field"><label asp-for="Tags">Tags <small>comma separated</small></label><input asp-for="Tags" placeholder="Design, Engineering" maxlength="240" /></div><div class="field summary-field"><label asp-for="Summary">Summary</label><input asp-for="Summary" placeholder="A short description for the journal" maxlength="260" /></div></div>
+    <div class="editor-grid"><section class="editor-panel"><div class="panel-head"><label asp-for="Markdown">Markdown</label><small>Write with Markdown</small></div><textarea asp-for="Markdown" id="markdown" rows="19" maxlength="100000" required placeholder="# Your first heading"></textarea></section><section class="editor-panel"><div class="panel-head"><strong>Live preview</strong><small>Rendered safely</small></div><div id="preview" class="prose preview-content" aria-live="polite"></div></section></div>
+    <div class="editor-actions"><a href="/studio" class="secondary">Cancel</a><div><button type="submit" class="secondary" name="intent" value="@(published?"unpublish":"save")">@(published?"Move to draft":"Save draft")</button><button class="primary" type="submit" name="intent" value="publish">@(published?"Save published changes":"Publish post") →</button></div></div>
+</form>
+@section Scripts { <script src="/js/studio.js"></script> }

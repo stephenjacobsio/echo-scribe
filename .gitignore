@@ -396,3 +396,10 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# Local blog data and personal settings
+App_Data/
+*.db
+*.db-shm
+*.db-wal
+.env
