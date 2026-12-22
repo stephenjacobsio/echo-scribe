@@ -1,0 +1,12 @@
+@{ ViewData["Title"] = "Studio sign-in"; }
+<section class="login-card">
+    <div class="eyebrow">Author workspace</div><h1>Welcome back.</h1><p>Sign in to write, edit and publish your journal.</p>
+    <form method="post" action="/studio/login">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="validation"></div>
+        <label for="username">Username</label><input id="username" name="username" type="text" autocomplete="username" required />
+        <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required />
+        <button type="submit" class="primary">Sign in →</button>
+    </form>
+    <a href="/" class="read-link">← Return to journal</a>
+</section>

@@ -1,0 +1,15 @@
+@model IReadOnlyList<Post>
+@{ ViewData["Title"] = "Author studio"; }
+<section class="studio-heading"><div><div class="eyebrow">Author workspace</div><h1>Your studio<span class="accent">.</span></h1><p>Make room for your next idea.</p></div><a class="primary" href="/studio/edit">+ New post</a></section>
+@if(TempData["Notice"] is string notice){<div class="notice" role="status">@notice</div>}
+<div class="studio-stats"><div><span>All posts</span><strong>@Model.Count</strong></div><div><span>Published</span><strong>@Model.Count(p=>p.Published)</strong></div><div><span>Drafts</span><strong>@Model.Count(p=>!p.Published)</strong></div></div>
+<section class="studio-list"><h2>Your posts</h2>
+@if(Model.Count==0){<div class="empty">Start with your very first post.</div>}
+@foreach(var post in Model){
+    <div class="studio-row">
+        <div><span class="status @(post.Published?"live":"draft")">@(post.Published?"Published":"Draft")</span><h3><a href="/studio/edit/@post.Id">@post.Title</a></h3><small>Edited @post.UpdatedAt.ToString("MMM d, yyyy")</small></div>
+        <div class="row-actions">@if(post.Published){<a href="/posts/@post.Slug">View ↗</a>}<a class="secondary" href="/studio/edit/@post.Id">Edit</a><form method="post" action="/studio/delete/@post.Id" class="delete-form">@Html.AntiForgeryToken()<button type="submit" class="text-button danger" aria-label="Delete @post.Title">Delete</button></form></div>
+    </div>
+}
+</section>
+@section Scripts { <script src="/js/studio.js"></script> }

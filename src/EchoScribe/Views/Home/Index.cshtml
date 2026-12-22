@@ -1,0 +1,19 @@
+@model BlogIndex
+@{ ViewData["Title"] = "Journal"; }
+<section class="hero">
+    <div class="eyebrow"><span class="dot"></span> An independent journal</div>
+    <h1>Words worth<br/>keeping<span class="accent">.</span></h1>
+    <p>Ideas, observations, and notes from the process of making things.</p>
+</section>
+<div class="journal-heading"><h2>Latest writing</h2><form class="search" method="get" action="/"><label class="sr-only" for="q">Search posts</label><input id="q" name="q" value="@Model.Query" placeholder="Search the journal…" /><button type="submit" aria-label="Search posts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 5 5"/></svg></button></form></div>
+<div class="tags"><a class="tag @(Model.Tag==""?"selected":"")" href="/?q=@Uri.EscapeDataString(Model.Query)">All posts</a>@foreach(var tag in Model.Tags){<a class="tag @(string.Equals(Model.Tag,tag,StringComparison.OrdinalIgnoreCase)?"selected":"")" href="/?tag=@Uri.EscapeDataString(tag)&q=@Uri.EscapeDataString(Model.Query)">@tag</a>}</div>
+@if(Model.Posts.Count==0){<div class="empty"><h3>Nothing here yet.</h3><p>Try a different search, or check back for new writing.</p></div>}
+<div class="post-grid">
+@foreach(var post in Model.Posts) {
+    <article class="post-card">
+        <div class="meta"><span>@(post.TagList.FirstOrDefault() ?? "Journal")</span><span>@post.PublishedAt?.ToString("MMM d, yyyy")</span></div>
+        <h3><a href="/posts/@post.Slug">@post.Title</a></h3><p>@post.Summary</p>
+        <a class="read-link" href="/posts/@post.Slug">Read article <span>→</span></a>
+    </article>
+}
+</div>
